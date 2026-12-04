@@ -1,8 +1,12 @@
-# ArchiGAD — AI assistant for Archicad 30
+# ArchiGAD — Use your AI agent with Archicad 30
 
-A persistent AI companion for Archicad 30 on Windows, making one more profession obsolete. Select a slab and ask for its dimensions, or ask which properties a wall exposes. The companion reads the open project through Graphisoft’s JSON API.
+Open your project folder in Codex, Claude Code, or another local agent. ArchiGAD connects the agent to your open Archicad project on Windows. Select a slab in plan and ask about it.
 
-Bring your Claude or OpenAI-compatible API key and work in the desktop chat, or connect an external agent through the local MCP server. An optional native add-on supports confirmed, undoable edits to walls, lines and rectangular slabs. Loading that add-on in licensed Archicad requires registered Graphisoft IDs. Native editing with those IDs still awaits live verification.
+> Use ArchiGAD. Check that you can see my Archicad project, then tell me the element ID of the slab I selected and how far it extends in X and Y.
+
+For the first session, open the project in Archicad 30, connect the ArchiGAD companion to it, then enable **Local MCP server** in Settings and register it with your agent. The companion also offers desktop chat with Claude or an OpenAI-compatible provider. [Connect your agent](#mcp)
+
+The optional native add-on supports confirmed, undoable edits to walls, lines and rectangular slabs. Loading it in licensed Archicad requires registered Graphisoft IDs. Native editing with those IDs still awaits live verification.
 
 Version 0.1.3, AGPL-3.0-or-later.
 
