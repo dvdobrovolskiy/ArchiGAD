@@ -1,0 +1,9 @@
+'STR#' 32000 "Add-on Name and Description" {
+    "ArchiGAD"
+    "AI assistant and live model tools for Archicad 30"
+}
+'STR#' 32500 "Menu Description" {
+    "ArchiGAD"
+    "Open AI assistant..."
+    "About ArchiGAD..."
+}

@@ -1,0 +1,8 @@
+{
+  "addOnName": "ArchiGAD",
+  "defaultLanguage": "INT",
+  "languages": ["INT"],
+  "version": "0.1.3",
+  "copyright": {"name": "Dmitriy Dobrovolskiy", "year": "2026"},
+  "description": "ArchiGAD live model bridge and AI assistant launcher"
+}

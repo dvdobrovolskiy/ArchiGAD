@@ -1,0 +1,32 @@
+[
+  {
+    "source": "KiGAD/kigad/client.py",
+    "sha256": "3c00dbdd542852ec1f90aeb4bea33ee564e9d67ae8dfb324fda0ed23896b14f5",
+    "destination": "archigad/client.py"
+  },
+  {
+    "source": "KiGAD/kigad/config.py",
+    "sha256": "8efea355e9d8b7bda8c0f6917f4b7af75eb3a655823275e841b9302f0b054ee4",
+    "destination": "archigad/config.py"
+  },
+  {
+    "source": "KiGAD/kigad/dpapi.py",
+    "sha256": "a0bc346171537fe04c6921fc34eee90ac795ed41c14b51fd8cb218a4c5424d93",
+    "destination": "archigad/dpapi.py"
+  },
+  {
+    "source": "KiGAD/kigad/metrics.py",
+    "sha256": "0fcdc27ed9ac514a4bdac9d6a9ee57de4bc3df0e6f96fc7d1b0f1e1573d5e041",
+    "destination": "archigad/metrics.py"
+  },
+  {
+    "source": "KiGAD/kigad/memory.py",
+    "sha256": "d28e937b7444ed6db41b52d211405ee5f79212e03ff5ae69aac29262ea7344c6",
+    "destination": "archigad/memory.py"
+  },
+  {
+    "source": "KiGAD/kigad/history.py",
+    "sha256": "01844fdc82d0f8b4f95d71d87a94b384ddfca751905fee0d77b14d828d23a76d",
+    "destination": "archigad/history.py"
+  }
+]
