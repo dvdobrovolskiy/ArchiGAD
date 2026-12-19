@@ -8,7 +8,7 @@ For the first session, open the project in Archicad 30, connect the ArchiGAD com
 
 The optional native add-on supports confirmed, undoable edits to walls, lines and rectangular slabs. Loading it in licensed Archicad requires registered Graphisoft IDs. Native editing with those IDs still awaits live verification.
 
-Version 0.1.3, AGPL-3.0-or-later.
+Version 0.1.4, AGPL-3.0-or-later.
 
 **Other plugins in the GAD family**
 
@@ -150,3 +150,9 @@ Anonymous telemetry is on by default. Clear **Collect anonymous usage data** in 
 ## Shared development
 
 Consult the [GAD runtime and synchronization workflow](../GAD/README.md) when changing providers, telemetry or another reusable controller.
+
+## Checking the model in Settings
+
+Use **Test** to check the selected provider and model against its catalog. This sends no chat prompt and cannot confirm generation credits. A private endpoint may hide its catalog or use a model alias. Verify the destination before sending a saved key.
+
+The client can retry a short rate limit or service overload once. It does not replay a partially received stream. With usage reporting enabled, diagnostics include the endpoint category, retry count, failure stage and failed request duration. These fields exclude keys, endpoint URLs and message text.

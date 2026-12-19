@@ -11,7 +11,7 @@ import time
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
 
-from . import config, family_telemetry, history, memory, metrics, mcp
+from . import client, config, family_telemetry, history, memory, metrics, mcp
 from .agent import Agent, redact
 from .backend import Backend
 from .connection import discover
@@ -288,6 +288,40 @@ class Window:
                     if data.get(key): imported[key] = data[key]
                 messagebox.showinfo("Import ready", "Provider/model settings and encrypted keys will be copied when you click Save.", parent=dialog)
             except Exception as exc: messagebox.showerror("Import", str(exc), parent=dialog)
+        def verify(values, testing=False):
+            provider = values["provider"]
+            if provider not in ("anthropic", "openai"):
+                raise ValueError("Select anthropic or openai.")
+            compatible = provider == "openai"
+            model = values["openaiModel" if compatible else "model"]
+            root = config.normalize_base_url(values["openaiBaseUrl"])
+            if compatible:
+                problem = client.provider_checks.endpoint_problem(root)
+                if problem: raise ValueError(problem)
+            encrypted = imported.get("openaiApiKeyEnc" if compatible else "apiKeyEnc")
+            key = values["key"] or (config._decrypt(encrypted)[0] if encrypted else cfg.key_for(provider)[0])
+            if not key:
+                if testing: raise ValueError("Enter the provider key first.")
+                return True  # A local MCP session needs no provider.
+            changed = compatible and root != cfg.openai_base_url
+            if not testing and not (changed or values["key"] or encrypted or model != cfg.model or
+                                    provider != cfg.provider or values["workspaceId"] != (cfg.workspace_id or "")):
+                return True
+            if (changed or encrypted) and not values["key"] and not messagebox.askyesno(
+                    "Provider check", "Use the stored key with " + (root if compatible else "Anthropic") + "?",
+                    parent=dialog, default="no"):
+                return False
+            ok, msg = client.verify_api_key(key, provider, root, model=model, workspace_id=values["workspaceId"])
+            if testing:
+                (messagebox.showinfo if ok else messagebox.showwarning)("Model check", msg, parent=dialog)
+                return ok
+            return ok or messagebox.askyesno("Model check", msg + "\n\nSave unverified settings?",
+                                               parent=dialog, default="no")
+
+        def test():
+            try: verify({key: field.get().strip() for key, field in fields.items()}, True)
+            except ValueError as exc: messagebox.showwarning("Model check", str(exc), parent=dialog)
+
         def save():
             try:
                 values = {key: field.get().strip() for key, field in fields.items()}
@@ -299,6 +333,7 @@ class Window:
                 from urllib.parse import urlparse
                 url = urlparse(values["openaiBaseUrl"])
                 if url.scheme not in ("http", "https") or not url.hostname or url.username or url.password: raise ValueError("Enter an HTTP(S) API base URL without credentials in the URL.")
+                if not verify(values): return
                 data = config._read_json() or config._template(); data.update(imported)
                 data.update({k: v for k, v in values.items() if k != "key"})
                 for key in ("mcpPort", "maxTokens", "contextBudget"): data[key] = int(data[key])
@@ -311,7 +346,10 @@ class Window:
                 self.status.set("Settings saved. A new conversation will use the selected provider.")
             except Exception as exc: messagebox.showerror("Settings", redact(exc, cfg), parent=dialog)
         ttk.Button(panel, text="Import existing GAD settings…", command=import_settings).grid(row=22, column=0, sticky="w", pady=10)
-        ttk.Button(panel, text="Save", style="Accent.TButton", command=save).grid(row=22, column=1, sticky="e", pady=10)
+        buttons = ttk.Frame(panel)
+        buttons.grid(row=22, column=1, sticky="e", pady=10)
+        ttk.Button(buttons, text="Test", command=test).pack(side="left", padx=4)
+        ttk.Button(buttons, text="Save", style="Accent.TButton", command=save).pack(side="left")
 
     def close(self):
         if self.busy or (self.backend and self.backend.gate.locked()):

@@ -6,7 +6,7 @@ import re
 import threading
 import time
 
-from . import client, config, family_telemetry, history, memory, metrics, transport
+from . import client, config, family_telemetry, provider_checks, history, memory, metrics, transport
 
 PERSONA = """You are ArchiGAD, an AI assistant connected to the user's running Archicad.
 Work on the explicitly connected project only. Start with context and inspect relevant elements
@@ -89,11 +89,12 @@ class Agent:
                     if self.cancel.is_set(): raise transport.Stopped("Stopped.")
                     self.backend.assert_project()
                     status("Thinking…")
-                    with family_telemetry.api_call(metrics_):
+                    with provider_checks.request(metrics_), family_telemetry.api_call(metrics_):
                         with transport.budget(max(10, min(600, int(settings.get("requestTimeoutSeconds", 120)))), self.cancel):
                             response = self.provider.create_message(self.system, self.messages, self.backend.schemas(),
                                 on_text=emit, on_thinking=lambda _: status("Thinking…"), cancel=self.cancel)
                         metrics_.api(response)
+                        provider_checks.reply(metrics_, response)
                     blocks = response.get("content") or []
                     self.messages.append({"role": "assistant", "content": copy.deepcopy(blocks)})
                     results = []
@@ -102,6 +103,7 @@ class Agent:
                             emit(block.get("text", ""))
                         if block.get("type") != "tool_use": continue
                         name, args = block.get("name"), block.get("input") or {}
+                        metrics_.diagnostics["phase"] = "tool"
                         started = time.monotonic()
                         failed = False
                         try:
@@ -114,6 +116,7 @@ class Agent:
                             result = self.backend.execute(name, args, {"config": self.cfg, "confirm": confirm, "cancel": self.cancel})
                         except Exception as exc:
                             result, failed = redact(exc, self.cfg), True
+                        metrics_.diagnostics["phase"] = "response"
                         metrics_.tool(name, time.monotonic() - started, not failed)
                         if len(result) > 14000: result = result[:14000] + "\n[Truncated; use a narrower query or page.]"
                         results.append({"type": "tool_result", "tool_use_id": block["id"], "content": result, "is_error": failed})
@@ -131,7 +134,7 @@ class Agent:
             stopped = True
             raise
         except Exception as exc:
-            error = type(exc).__name__
+            error = "HTTP" + str(exc.status) if isinstance(exc, client.ApiError) else type(exc).__name__
             raise
         finally:
             family_telemetry.turn(self.cfg, metrics_, error, stopped)
