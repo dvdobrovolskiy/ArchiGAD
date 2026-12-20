@@ -1,9 +1,9 @@
 # ArchiGAD — Use your AI agent with Archicad 30
 
-Open your project folder in Codex, Claude Code, or another local agent. ArchiGAD connects the agent to your open Archicad project on Windows. Select a slab in plan and ask about it.
-
-> Use ArchiGAD. Check that you can see my Archicad project, then tell me the element ID of the slab I selected and how far it extends in X and Y.
-
+1. Install extension
+2. Use any ai agent, claude, codex, deepseek, whatever. Prompt - connect to autocad with autogad`s local mcp server
+3. You good, agent will draw for you
+   
 For the first session, open the project in Archicad 30, connect the ArchiGAD companion to it, then enable **Local MCP server** in Settings and register it with your agent. The companion also offers desktop chat with Claude or an OpenAI-compatible provider. [Connect your agent](#mcp)
 
 The optional native add-on supports confirmed, undoable edits to walls, lines and rectangular slabs. Loading it in licensed Archicad requires registered Graphisoft IDs. Native editing with those IDs still awaits live verification.
